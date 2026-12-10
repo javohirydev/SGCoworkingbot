@@ -9,6 +9,7 @@ from typing import Any, Awaitable, Literal, Protocol
 from zoneinfo import ZoneInfo
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -100,6 +101,7 @@ def create_app(conn=None, cfg: Settings = default_settings, notifier: Notifier |
     # Barcha handlerlar async: SQLite ulanishi faqat bitta event-loop oqimidan ishlatiladi,
     # shuning uchun BEGIN IMMEDIATE tranzaksiyalari bir-biriga aralashmaydi.
     app = FastAPI(title="Coworking booking API")
+    app.add_middleware(GZipMiddleware, minimum_size=1000)
     conn = conn or db.connect(cfg.db_path)
     db.init_db(conn)
     app.state.conn = conn

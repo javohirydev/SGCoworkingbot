@@ -108,3 +108,15 @@ svg .picked { stroke: #ff9500; stroke-width: 4; }
          background: #1c1c1e; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px;
          max-width: 90vw; text-align: center; }
 .empty { text-align: center; color: var(--hint); padding: 40px 0; }
+
+.map-head { display: flex; justify-content: flex-start; margin-top: 14px; }
+.seg { display: inline-flex; background: var(--bg2); border-radius: 10px; padding: 3px; gap: 2px; }
+.seg button { border: 0; background: none; color: var(--hint); padding: 7px 18px; border-radius: 8px;
+              font-size: 14px; font-weight: 600; min-width: 56px; }
+.seg button.active { background: var(--bg); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.map3d { height: 62vh; min-height: 320px; border-radius: 14px; overflow: hidden; position: relative; }
+.map3d .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--hint); }
+.gallery { display: flex; gap: 8px; padding-bottom: 6px; }
+.gallery button { flex: 0 0 auto; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: var(--bg2); }
+.gallery img { display: block; width: 168px; height: 126px; object-fit: cover; }
+.sheet img.full { width: 100%; border-radius: 12px; display: block; }
