@@ -8,6 +8,8 @@ Telegram bot va Telegram Mini App: foydalanuvchilar filial rejasidan joy yoki xo
 - Filial tanlash (bir nechta filial qo'llab-quvvatlanadi)
 - 14 kun oldinga sana tanlash, boshlanish soati va davomiylik (ish vaqti 09:00–22:00)
 - Filialning interaktiv xaritasi: bo'sh joylar yashil, band joylar qizil
+- 2D va 3D ko'rinish almashtirgichi: 3D xarita Three.js'da, Ravoq dizayn faylidagi ranglarda (aylantirish, yaqinlashtirish, joyni bosib tanlash)
+- Dizayn faylidagi 3D renderlar galereyasi
 - Joy yoki xona kunlik bandlik jadvali, bir bosishda bron
 - "Bronlarim": faol bronlar va bekor qilish
 
@@ -60,6 +62,8 @@ app/seed.py      Toshkent filiali xaritasi va joylari
 app/auth.py      Telegram initData imzosini tekshirish
 app/api.py       REST API (foydalanuvchi va admin)
 app/bot.py       aiogram bot
-webapp/          Mini App (index.html, app.js, style.css)
+webapp/          Mini App (index.html, app.js, style.css, map3d.js)
+webapp/vendor/   Three.js r170 (MIT) va OrbitControls
+webapp/renders/  PDF dizayn faylidagi 3D ko'rinishlar
 tests/           API testlari
 ```

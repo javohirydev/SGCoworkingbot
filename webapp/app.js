@@ -11,6 +11,7 @@ const $ = (id) => document.getElementById(id);
 const state = {
   config: null, me: null, branches: [], branch: null, avail: null,
   date: null, start: null, duration: 1, selected: null, zoom: 1,
+  view: (() => { try { return localStorage.getItem("mapView") || "2d"; } catch (_) { return "2d"; } })(),
   admin: { branch: null, picked: null, zoom: 1 },
 };
 
@@ -165,7 +166,68 @@ function renderDuration() {
   $("rangeLabel").textContent = state.start == null ? "" : `${hh(range()[0])} – ${hh(range()[1])}`;
 }
 
+// Ravoq dizayn faylidagi 3D renderlar (filial slug'i bo'yicha)
+const RENDERS = { toshkent: [1, 2, 3, 4, 5, 6].map((i) => `/static/renders/view${i}.jpg`) };
+
+let map3d = null, map3dLoading = null;
+function spaceStatus(s) { return state.selected === s.id ? "sel" : isFree(s) ? "free" : "busy"; }
+
+async function ensureMap3d() {
+  if (map3d) return map3d;
+  if (!map3dLoading) {
+    const box = $("map3d");
+    box.innerHTML = '<div class="loading">3D xarita yuklanmoqda…</div>';
+    map3dLoading = import("/static/map3d.js").then(({ createMap3D }) => {
+      box.innerHTML = "";
+      map3d = createMap3D(box);
+      map3d.onPick(openSpace);
+      return map3d;
+    }).catch((e) => {
+      map3dLoading = null; box.innerHTML = "";
+      setView("2d"); toast("3D xarita bu qurilmada ochilmadi");
+      throw e;
+    });
+  }
+  return map3dLoading;
+}
+
+function setView(view) {
+  state.view = view;
+  try { localStorage.setItem("mapView", view); } catch (_) {}
+  for (const b of document.querySelectorAll("#viewSeg button")) b.classList.toggle("active", b.dataset.view === view);
+  $("mapScroll").hidden = view !== "2d";
+  $("map3d").hidden = view !== "3d";
+  $("mapHint").textContent = view === "3d"
+    ? "Barmoq bilan aylantiring, ikki barmoq bilan yaqinlashtiring va joyni bosing."
+    : "Xaritani suring va joy yoki xonani bosing.";
+  if (state.branch) renderMap();
+}
+
+function renderGallery() {
+  const list = RENDERS[state.branch.slug] || [], strip = $("galleryStrip");
+  $("gallery").hidden = !list.length;
+  strip.innerHTML = "";
+  list.forEach((src, i) => {
+    const b = el("button", { "aria-label": `Dizayn ko'rinishi ${i + 1}`, onclick: () => openRender(list, i) }, strip);
+    el("img", { src, alt: `Dizayn ko'rinishi ${i + 1}`, loading: "lazy" }, b);
+  });
+}
+
+function openRender(list, i) {
+  const body = $("sheetBody"); body.innerHTML = "";
+  el("h2", { text: `Dizayn ko'rinishi ${i + 1} / ${list.length}`, style: "margin:4px 0 10px" }, body);
+  el("img", { class: "full", src: list[i], alt: "" }, body);
+  const row = el("div", { class: "row" }, body);
+  el("button", { class: "btn secondary", text: "← Oldingi", onclick: () => openRender(list, (i + list.length - 1) % list.length) }, row);
+  el("button", { class: "btn secondary", text: "Keyingi →", onclick: () => openRender(list, (i + 1) % list.length) }, row);
+  $("sheet").hidden = false; $("sheetBackdrop").hidden = false;
+}
+
 function renderMap() {
+  if (state.view === "3d") {
+    ensureMap3d().then((m) => m.setData(state.branch, spaceStatus)).catch(() => {});
+    return;
+  }
   const b = state.branch, svg = $("map");
   drawBase(svg, b.layout);
   for (const s of b.spaces) {
@@ -196,6 +258,7 @@ function renderAll() { renderHours(); renderDuration(); renderMap(); renderList(
 async function loadBranch(id) {
   state.branch = await api(`/api/branches/${id}`);
   state.selected = null;
+  renderGallery();
   await loadAvailability();
 }
 
@@ -436,10 +499,13 @@ function switchTab(name) {
 async function init() {
   document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
   $("branchSelect").addEventListener("change", (e) => loadBranch(e.target.value));
+  document.querySelectorAll("#viewSeg button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
+  setView(state.view);
   $("durMinus").addEventListener("click", () => { state.duration--; clampDuration(); renderAll(); });
   $("durPlus").addEventListener("click", () => { state.duration++; clampDuration(); renderAll(); });
   $("sheetBackdrop").addEventListener("click", () => showSheet(false));
   document.querySelectorAll("[data-zoom]").forEach((b) => b.addEventListener("click", () => {
+    if (state.view === "3d") { map3d && map3d.zoom(b.dataset.zoom === "1" ? 1 : -1); return; }
     state.zoom = Math.min(3, Math.max(0.6, state.zoom * (b.dataset.zoom === "1" ? 1.3 : 1 / 1.3))); renderMap();
   }));
   document.querySelectorAll("[data-zoom-admin]").forEach((b) => b.addEventListener("click", () => {
