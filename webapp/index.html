@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Coworking bron</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <nav class="tabs" id="tabs">
+      <button data-tab="book" class="active">Band qilish</button>
+      <button data-tab="mine">Bronlarim</button>
+      <button data-tab="admin" id="adminTab" hidden>Admin</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- BAND QILISH -->
+    <section id="tab-book" class="tab">
+      <div class="row" id="branchRow">
+        <select id="branchSelect"></select>
+      </div>
+      <h3>Sana</h3>
+      <div class="chips scroll-x" id="dateChips"></div>
+      <h3>Vaqt</h3>
+      <div class="chips scroll-x" id="hourChips"></div>
+      <div class="duration">
+        <span>Davomiyligi:</span>
+        <button class="round" id="durMinus">−</button>
+        <b id="durLabel">1 soat</b>
+        <button class="round" id="durPlus">+</button>
+        <span class="muted" id="rangeLabel"></span>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot free"></i>Bo'sh</span>
+        <span><i class="dot busy"></i>Band</span>
+        <span><i class="dot sel"></i>Tanlangan</span>
+      </div>
+      <div class="map-wrap">
+        <div class="zoom">
+          <button class="round" data-zoom="1">+</button>
+          <button class="round" data-zoom="-1">−</button>
+        </div>
+        <div class="map-scroll" id="mapScroll"><svg id="map"></svg></div>
+      </div>
+      <p class="muted small">Xaritani suring va joy yoki xonani bosing.</p>
+      <div id="spaceList"></div>
+    </section>
+
+    <!-- BRONLARIM -->
+    <section id="tab-mine" class="tab" hidden>
+      <div id="myList"></div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="tab-admin" class="tab" hidden>
+      <div class="row">
+        <select id="adminBranchSelect"></select>
+        <button class="btn secondary" id="newBranchBtn">+ Filial</button>
+      </div>
+      <details class="card" id="branchForm">
+        <summary>Filial sozlamalari</summary>
+        <label>Nomi <input id="bName"></label>
+        <label>Manzil <input id="bAddress"></label>
+        <div class="row">
+          <label>Ochilish <input id="bOpen" type="number" min="0" max="23"></label>
+          <label>Yopilish <input id="bClose" type="number" min="1" max="24"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="bActive"> Faol (foydalanuvchilarga ko'rinadi)</label>
+        <button class="btn" id="saveBranchBtn">Saqlash</button>
+      </details>
+
+      <h3>Joylar xaritasi</h3>
+      <p class="muted small">Joyni bosib tanlang va surib joyini o'zgartiring. Xiralashgan joylar faol emas.</p>
+      <div class="row">
+        <button class="btn secondary" id="addSeatBtn">+ O'rin</button>
+        <button class="btn secondary" id="addRoomBtn">+ Xona</button>
+      </div>
+      <div class="map-wrap">
+        <div class="zoom">
+          <button class="round" data-zoom-admin="1">+</button>
+          <button class="round" data-zoom-admin="-1">−</button>
+        </div>
+        <div class="map-scroll" id="adminMapScroll"><svg id="adminMap"></svg></div>
+      </div>
+
+      <div class="card" id="spaceForm" hidden>
+        <h3 id="sfTitle">Joyni tahrirlash</h3>
+        <div class="row">
+          <label>Kod <input id="sfCode"></label>
+          <label>Sig'im <input id="sfCapacity" type="number" min="1"></label>
+        </div>
+        <label>Nomi <input id="sfName"></label>
+        <label>Zona <input id="sfZone" list="zoneList"><datalist id="zoneList"></datalist></label>
+        <div class="row" id="sfRoomSize">
+          <label>Eni <input id="sfW" type="number" min="10"></label>
+          <label>Bo'yi <input id="sfH" type="number" min="10"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="sfActive"> Faol (band qilish mumkin)</label>
+        <div class="row">
+          <button class="btn" id="sfSave">Saqlash</button>
+          <button class="btn danger" id="sfDelete">O'chirish</button>
+        </div>
+      </div>
+
+      <h3>Bronlar</h3>
+      <input type="date" id="adminDate">
+      <div id="adminBookings"></div>
+    </section>
+  </main>
+
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-handle"></div>
+    <div id="sheetBody"></div>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
